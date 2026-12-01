@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Vehículos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Vehículos</h3>
+    {% if user.rol != 'MECANICO' or user.is_superuser %}
+    <a href="{% url 'crear_vehiculo' %}" class="btn btn-primary">+ Nuevo Vehículo</a>
+    {% endif %}
+</div>
+<table class="table table-striped bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr><th>Patente</th><th>Marca</th><th>Modelo</th><th>Año</th><th>Propietario</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+        {% for v in vehiculos %}
+        <tr>
+            <td><strong>{{ v.patente }}</strong></td><td>{{ v.marca }}</td><td>{{ v.modelo }}</td><td>{{ v.anio }}</td><td>{{ v.cliente.nombre }}</td>
+            <td>
+                {% if user.rol != 'MECANICO' or user.is_superuser %}
+                <a href="{% url 'editar_vehiculo' v.id %}" class="btn btn-sm btn-warning">Editar</a>
+                {% endif %}
+                {% if user.rol == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'eliminar_vehiculo' v.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">Sin vehículos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - TallerPro{% endblock %}
+{% block content %}
+<h3 class="mb-4">Panel Principal</h3>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary shadow-sm">
+            <div class="card-body">
+                <h6>Órdenes Activas</h6>
+                <h2>{{ ordenes_activas }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success shadow-sm">
+            <div class="card-body">
+                <h6>Vehículos Registrados</h6>
+                <h2>{{ total_vehiculos }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-dark bg-warning shadow-sm">
+            <div class="card-body">
+                <h6>Repuestos Bajo Stock (&lt;5)</h6>
+                <h2>{{ repuestos_bajo_stock }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-dark shadow-sm">
+            <div class="card-body">
+                <h6>Ingresos Finalizados</h6>
+                <h2>${{ ingresos_totales }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header">Órdenes por Estado</div>
+            <div class="card-body">
+                <canvas id="graficoEstados"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header d-flex justify-content-between">
+                <span>Últimas Órdenes Registradas</span>
+                <a href="{% url 'lista_ordenes' %}" class="btn btn-sm btn-outline-primary">Ver todas</a>
+            </div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Patente</th>
+                            <th>Mecánico</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orden in ultimas_ordenes %}
+                        <tr>
+                            <td><a href="{% url 'detalle_orden' orden.id %}">#{{ orden.id }}</a></td>
+                            <td>{{ orden.vehiculo.patente }}</td>
+                            <td>{{ orden.mecanico|default:"Sin asignar" }}</td>
+                            <td><span class="badge bg-secondary">{{ orden.get_estado_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-3">Sin órdenes registradas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ etiquetas_grafico|json_script:"etiquetas-data" }}
+{{ valores_grafico|json_script:"valores-data" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const etiquetas = JSON.parse(document.getElementById('etiquetas-data').textContent);
+    const valores = JSON.parse(document.getElementById('valores-data').textContent);
+    new Chart(document.getElementById('graficoEstados'), {
+        type: 'doughnut',
+        data: {
+            labels: etiquetas,
+            datasets: [{
+                data: valores,
+                backgroundColor: ['#ffc107', '#0d6efd', '#198754', '#6c757d']
+            }]
+        }
+    });
+</script>
+{% endblock %}

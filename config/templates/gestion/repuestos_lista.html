@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Repuestos{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h3>Inventario de Repuestos</h3>
+    {% if user.rol == 'ADMIN' or user.is_superuser %}
+    <a href="{% url 'crear_repuesto' %}" class="btn btn-primary">+ Nuevo Repuesto</a>
+    {% endif %}
+</div>
+<table class="table table-striped bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr><th>SKU</th><th>Nombre</th><th>Stock</th><th>Precio Unitario</th><th>Acciones</th></tr>
+    </thead>
+    <tbody>
+        {% for r in repuestos %}
+        <tr>
+            <td>{{ r.codigo }}</td><td>{{ r.nombre }}</td>
+            <td><span class="badge {% if r.stock < 5 %}bg-danger{% else %}bg-success{% endif %}">{{ r.stock }}</span></td>
+            <td>${{ r.precio_unitario }}</td>
+            <td>
+                {% if user.rol == 'ADMIN' or user.is_superuser %}
+                <a href="{% url 'editar_repuesto' r.id %}" class="btn btn-sm btn-warning">Editar</a>
+                <a href="{% url 'eliminar_repuesto' r.id %}" class="btn btn-sm btn-danger">Eliminar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">Sin repuestos registrados.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

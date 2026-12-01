@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Orden #{{ orden.id }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Orden de Trabajo #{{ orden.id }} — {{ orden.vehiculo.patente }}</h3>
+    <a href="{% url 'lista_ordenes' %}" class="btn btn-secondary">Volver</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-dark text-white">Información General</div>
+            <div class="card-body">
+                <p><strong>Cliente:</strong> {{ orden.vehiculo.cliente.nombre }} ({{ orden.vehiculo.cliente.rut }})</p>
+                <p><strong>Vehículo:</strong> {{ orden.vehiculo.marca }} {{ orden.vehiculo.modelo }} ({{ orden.vehiculo.anio }})</p>
+                <p><strong>Mecánico Asignado:</strong> {{ orden.mecanico|default:"Sin asignar" }}</p>
+                <p><strong>Falla Reportada:</strong> {{ orden.descripcion_falla }}</p>
+                <hr>
+                <form method="post" action="{% url 'cambiar_estado_orden' orden.id %}" class="row g-2 align-items-center">
+                    {% csrf_token %}
+                    <div class="col-auto"><label class="fw-bold">Estado Actual:</label></div>
+                    <div class="col-auto">
+                        <select name="estado" class="form-select">
+                            {% for clave, texto in estados %}
+                                <option value="{{ clave }}" {% if orden.estado == clave %}selected{% endif %}>{{ texto }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <button type="submit" class="btn btn-warning">Actualizar Estado</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header">Repuestos Utilizados</div>
+            <div class="card-body">
+                <form method="post" class="row g-2 mb-3">
+                    {% csrf_token %}
+                    {% if form_repuesto.non_field_errors %}
+                        <div class="alert alert-danger">{{ form_repuesto.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="col-md-6">{{ form_repuesto.repuesto }}</div>
+                    <div class="col-md-3">{{ form_repuesto.cantidad }}</div>
+                    <div class="col-md-3 d-grid">
+                        <button type="submit" name="agregar_repuesto" class="btn btn-success">Agregar</button>
+                    </div>
+                </form>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr><th>Repuesto</th><th>Cant.</th><th>Precio Unit.</th><th>Subtotal</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in detalles %}
+                        <tr>
+                            <td>{{ item.repuesto.nombre }}</td>
+                            <td>{{ item.cantidad }}</td>
+                            <td>${{ item.repuesto.precio_unitario }}</td>
+                            <td>${{ item.subtotal }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">Sin repuestos asignados.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <div class="text-end mt-3">
+                    <p class="mb-1">Mano de Obra: <strong>${{ orden.costo_mano_obra }}</strong></p>
+                    <p class="mb-1">Total Repuestos: <strong>${{ orden.total_repuestos }}</strong></p>
+                    <h5>Total Orden: <span class="text-success">${{ orden.total_general }}</span></h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm text-center">
+            <div class="card-header">Código QR de Seguimiento (RF15)</div>
+            <div class="card-body">
+                <img src="data:image/png;base64,{{ qr_base64 }}" alt="QR Orden" class="img-fluid mb-2" style="max-width: 200px;">
+                <p class="small text-muted mb-0">Escanea para consultar el estado de la OT #{{ orden.id }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

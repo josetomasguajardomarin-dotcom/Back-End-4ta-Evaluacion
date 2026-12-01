@@ -1,0 +1,12 @@
+Se utilizaron herramientas de inteligencia artificial generativa como apoyo en la 
+estructuración de la arquitectura modular del proyecto Django, redacción de plantillas 
+Bootstrap 5, validación de reglas de negocio y resolución de errores de configuración 
+durante el desarrollo. Todo el código fue integrado, probado y verificado funcionalmente 
+por el estudiante.
+
+Especificamente el uso de la I.A fue la planificacion y estructuración de los requerimientos 
+puesto ya que varios de los requerimientos solicitados en la Evaluación pedian elementos
+complejos nunca antes visto por mi 
+
+Y tambien otro uso fundamental en este proyecto fue la correccion y explicacion de errores
+de sintaxis del codigo

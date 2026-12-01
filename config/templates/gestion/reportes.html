@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Reportes{% endblock %}
+{% block content %}
+<h3 class="mb-3">Reporte de Órdenes de Trabajo</h3>
+
+<form method="get" class="row g-2 mb-4 bg-white p-3 rounded shadow-sm">
+    <div class="col-md-3">
+        <label class="form-label small">Estado</label>
+        <select name="estado" class="form-select">
+            <option value="">Todos</option>
+            {% for clave, texto in estados %}
+                <option value="{{ clave }}" {% if estado_seleccionado == clave %}selected{% endif %}>{{ texto }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">Desde</label>
+        <input type="date" name="fecha_inicio" value="{{ fecha_inicio }}" class="form-control">
+    </div>
+    <div class="col-md-3">
+        <label class="form-label small">Hasta</label>
+        <input type="date" name="fecha_fin" value="{{ fecha_fin }}" class="form-control">
+    </div>
+    <div class="col-md-3 d-flex align-items-end gap-2">
+        <button type="submit" class="btn btn-primary">Consultar</button>
+        <button type="submit" name="exportar" value="csv" class="btn btn-success">Exportar CSV</button>
+    </div>
+</form>
+
+<table class="table table-bordered bg-white shadow-sm">
+    <thead class="table-dark">
+        <tr><th>OT #</th><th>Fecha</th><th>Patente</th><th>Cliente</th><th>Estado</th><th>Total</th></tr>
+    </thead>
+    <tbody>
+        {% for o in ordenes %}
+        <tr>
+            <td>#{{ o.id }}</td><td>{{ o.fecha_ingreso|date:"d/m/Y" }}</td><td>{{ o.vehiculo.patente }}</td>
+            <td>{{ o.vehiculo.cliente.nombre }}</td><td>{{ o.get_estado_display }}</td><td>${{ o.total_general }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="text-center">Sin registros para el filtro aplicado.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
