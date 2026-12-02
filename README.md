@@ -12,3 +12,9 @@ Instalar dependencias:
 Aplicar migraciones y ejecutar el servidor:
 -python manage.py migrate
 -python manage.py runserver
+
+
+
+
+PAGINA HOST (PYTHONANYWHERE)
+-https://jose123.pythonanywhere.com/
